@@ -183,16 +183,19 @@ export const Orders: CollectionOverride = ({ defaultCollection }) => {
           { label: "Rejected", value: "rejected" },
           { label: "Completed", value: "completed" },
         ],
+        access: { create: () => false, update: isAdmin },
         admin: { position: "sidebar", description: "Customer return request review status." },
       },
       {
         name: "returnReason",
         type: "textarea",
+        access: { create: () => false, update: isAdmin },
         admin: { position: "sidebar", readOnly: true },
       },
       {
         name: "returnRequestedAt",
         type: "date",
+        access: { create: () => false, update: isAdmin },
         admin: { position: "sidebar", readOnly: true },
       },
       // Stripe integration touch point 1/2 — see @/lib/stripe/server
@@ -579,6 +582,11 @@ export const Orders: CollectionOverride = ({ defaultCollection }) => {
             // Order notifications must go only to the authenticated account
             // address, never an arbitrary address supplied in the request.
             data.email = req.user.email;
+            // Return decisions and timestamps are created only by the
+            // authenticated return workflow, never by checkout input.
+            data.returnRequestStatus = "none";
+            data.returnReason = undefined;
+            data.returnRequestedAt = undefined;
           }
 
           const rawCart = data.cart;
