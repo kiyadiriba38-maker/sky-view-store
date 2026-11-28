@@ -7,7 +7,7 @@ import DAL from "@/lib/core/dal";
 import { formatPrice } from "@/lib/core/util";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Compare products | Sky View Store", description: "Compare marketplace products side by side." };
+export const metadata: Metadata = { title: "Compare products | Sky View Store", description: "Compare marketplace products side by side.", robots: { index: false, follow: false, noarchive: true } };
 
 export default async function ComparePage({ searchParams }: { searchParams: Promise<{ items?: string }> }) {
   const params = await searchParams;
