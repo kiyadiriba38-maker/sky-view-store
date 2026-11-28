@@ -15,6 +15,15 @@ export const resetDb = async () => {
 };
 
 async function run() {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Database reset and sample seeding are disabled in production.");
+  }
+  if (process.env.ALLOW_DATABASE_RESET !== "true") {
+    throw new Error(
+      "Database reset is destructive. Set ALLOW_DATABASE_RESET=true only after confirming DATABASE_URL points to a disposable development database.",
+    );
+  }
+
   await resetDb();
   await new SeedService("seed").run();
 
