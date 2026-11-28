@@ -59,7 +59,7 @@ The isolated development database branch contains 25 demo categories, 1,000 demo
 
 ## Database seeding safety
 
-- `pnpm seed` resets the connected database before seeding. It is blocked in production and requires the temporary `ALLOW_DATABASE_RESET=true` opt-in. Use it only with a disposable development database.
+- `pnpm seed` resets the connected database before seeding. It is blocked in production and requires the temporary `ALLOW_DATABASE_RESET=true` opt-in, plus a unique `SEED_ADMIN_EMAIL` and a strong `SEED_ADMIN_PASSWORD` (at least 16 characters). Use it only with a disposable development database.
 - `pnpm seed:marketplace` adds or refreshes demo catalogue content without resetting the database. It is blocked in production and requires `ALLOW_DEMO_SEED=true` after confirming the development database connection.
 - Never set either opt-in on the production service.
 
