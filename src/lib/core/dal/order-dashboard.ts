@@ -104,11 +104,11 @@ const buildChart = (
 
 export const getOrderDashboard = async (req: PayloadRequest) => {
   if (req.method !== "GET") {
-    return Response.json({ message: "Method not allowed" }, { status: 405 });
+    return Response.json({ message: "Method not allowed" }, { status: 405, headers: { "Cache-Control": "private, no-store" } });
   }
 
   if (!isAdmin({ req })) {
-    return Response.json({ message: "Forbidden" }, { status: 403 });
+    return Response.json({ message: "Forbidden" }, { status: 403, headers: { "Cache-Control": "private, no-store" } });
   }
 
   const now = new Date();
@@ -123,7 +123,7 @@ export const getOrderDashboard = async (req: PayloadRequest) => {
   if (from > to) {
     return Response.json(
       { message: "The start date must be before the end date" },
-      { status: 400 },
+      { status: 400, headers: { "Cache-Control": "private, no-store" } },
     );
   }
 
@@ -186,5 +186,5 @@ export const getOrderDashboard = async (req: PayloadRequest) => {
     })),
   };
 
-  return Response.json(data);
+  return Response.json(data, { headers: { "Cache-Control": "private, no-store" } });
 };
