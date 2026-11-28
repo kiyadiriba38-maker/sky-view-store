@@ -1,5 +1,7 @@
-import configPromise from "@payload-config";
+import { loadEnvConfig } from "@next/env";
 import { getPayload } from "payload";
+
+loadEnvConfig(process.cwd());
 
 async function main() {
   if (process.env.ALLOW_ADMIN_BOOTSTRAP !== "true") {
@@ -15,6 +17,7 @@ async function main() {
     throw new Error("BOOTSTRAP_ADMIN_EMAIL and a BOOTSTRAP_ADMIN_PASSWORD of at least 16 characters are required.");
   }
 
+  const { default: configPromise } = await import("@payload-config");
   const payload = await getPayload({ config: configPromise });
   try {
     const existingAdmins = await payload.find({
