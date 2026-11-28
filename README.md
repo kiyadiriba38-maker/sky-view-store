@@ -82,4 +82,4 @@ Set these values only in the temporary shell environment for the command; do not
 
 The project is deployed from the feature branch to the isolated Render preview service. Configure the environment values from [`.env.example`](.env.example) in the Render dashboard; do not commit secrets. Review the [Google sign-in setup](docs/google-sign-in-setup.md) for OAuth and adult-moderator setup.
 
-The production Render service tracks `master`. Do not merge the feature branch or change the production service until the release checks and required account/provider setup are complete.
+The production Render service tracks `master`. Do not merge the feature branch or change the production service until the release checks and required account/provider setup are complete. Follow the [production release checklist](docs/production-release-checklist.md) before requesting release approval.
