@@ -18,9 +18,17 @@ export async function POST(request: NextRequest) {
   }
 
   const nonce = request.cookies.get("sv-google-nonce")?.value;
-  const body = await request.json().catch(() => null) as { credential?: string } | null;
-  if (!nonce || !body?.credential) {
-    return NextResponse.json({ message: "Google sign-in could not be verified. Please try again." }, { status: 400 });
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim();
+  if (contentType !== "application/json") {
+    return NextResponse.json({ message: "Google sign-in request format is invalid." }, { status: 415, headers: { "Cache-Control": "no-store" } });
+  }
+  const rawBody = await request.text();
+  if (rawBody.length > 20_000) {
+    return NextResponse.json({ message: "Google sign-in request is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
+  const body = JSON.parse(rawBody) as { credential?: unknown };
+  if (!nonce || nonce.length > 256 || typeof body?.credential !== "string" || !body.credential) {
+    return NextResponse.json({ message: "Google sign-in could not be verified. Please try again." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
 
   try {
