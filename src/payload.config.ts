@@ -24,7 +24,6 @@ import {
 import { baseEditor } from "@/lib/collections/base-fields";
 import appConfig from "@/lib/core/config";
 import { plugins } from "@/lib/providers/plugins";
-import { stripeEndpoints } from "@/lib/stripe/endpoints";
 
 export default buildConfig({
   admin: {
@@ -100,7 +99,6 @@ export default buildConfig({
       })
     : undefined,
   cors: [appConfig.BASE_URL],
-  endpoints: stripeEndpoints,
   plugins,
   secret: appConfig.PAYLOAD_SECRET,
   typescript: {
