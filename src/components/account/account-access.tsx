@@ -13,7 +13,17 @@ export default function AccountAccess({ mode }: { mode: Mode }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const requestedNext = searchParams.get("next");
-  const redirectTo = requestedNext?.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/account";
+  const redirectTo = (() => {
+    if (!requestedNext) return "/account";
+    try {
+      const target = new URL(requestedNext, "https://sky-view-store.invalid");
+      return target.origin === "https://sky-view-store.invalid"
+        ? `${target.pathname}${target.search}${target.hash}`
+        : "/account";
+    } catch {
+      return "/account";
+    }
+  })();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
