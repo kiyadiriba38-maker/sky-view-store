@@ -29,8 +29,9 @@ async function verifyGoogleCredential(
   expectedNonce: string,
   clientId: string,
 ): Promise<GoogleClaims> {
+  if (credential.length > 16_384) throw new Error("Google credential is too large.");
   const parts = credential.split(".");
-  if (parts.length !== 3) throw new Error("Invalid Google credential.");
+  if (parts.length !== 3 || parts.some((part) => !part)) throw new Error("Invalid Google credential.");
 
   const header = decodeSegment<{ alg?: string; kid?: string }>(parts[0]);
   if (header.alg !== "RS256" || !header.kid) {
@@ -38,7 +39,7 @@ async function verifyGoogleCredential(
   }
 
   const response = await fetch("https://www.googleapis.com/oauth2/v3/certs", {
-    cache: "no-store",
+    next: { revalidate: 60 * 60 },
   });
   if (!response.ok) throw new Error("Google verification is temporarily unavailable.");
 
@@ -66,10 +67,15 @@ async function verifyGoogleCredential(
     claims.exp <= now ||
     typeof claims.iat !== "number" ||
     claims.iat > now + 60 ||
+    claims.iat < now - 10 * 60 ||
     claims.nonce !== expectedNonce ||
+    typeof claims.nonce !== "string" ||
     claims.email_verified !== true ||
     typeof claims.email !== "string" ||
-    typeof claims.sub !== "string"
+    claims.email.length > 254 ||
+    typeof claims.sub !== "string" ||
+    claims.sub.length < 1 ||
+    claims.sub.length > 255
   ) {
     throw new Error("Google account verification failed.");
   }
