@@ -57,11 +57,11 @@ async function verifyGoogleCredential(
 
   const claims = decodeSegment<GoogleClaims>(parts[1]);
   const now = Math.floor(Date.now() / 1000);
-  const audienceIsMultiple = Array.isArray(claims.aud);
-  const audienceMatches = audienceIsMultiple
-    ? claims.aud.includes(clientId)
+  const audienceList = Array.isArray(claims.aud) ? claims.aud : null;
+  const audienceMatches = audienceList
+    ? audienceList.includes(clientId)
     : claims.aud === clientId;
-  const authorizedPartyMatches = audienceIsMultiple
+  const authorizedPartyMatches = audienceList
     ? claims.azp === clientId
     : !claims.azp || claims.azp === clientId;
 
