@@ -1,8 +1,68 @@
 const baseUrl = (process.env.SMOKE_BASE_URL || "https://sky-view-store-preview.onrender.com").replace(/\/$/, "");
 
 const checks = [
-  { path: "/", label: "Storefront homepage", expected: "text/html" },
-  { path: "/api/health", label: "Health endpoint", expected: "application/json" },
+  {
+    path: "/",
+    label: "Storefront homepage",
+    expected: "text/html",
+    validate: async (response) => {
+      const html = await response.text();
+      if (!html.toLowerCase().includes("sky view")) {
+        throw new Error("Homepage response did not contain the Sky View brand");
+      }
+      for (const [header, expected] of [
+        ["x-frame-options", "DENY"],
+        ["x-content-type-options", "nosniff"],
+      ]) {
+        if (response.headers.get(header)?.toLowerCase() !== expected.toLowerCase()) {
+          throw new Error(`Missing or incorrect security header: ${header}`);
+        }
+      }
+      return "brand and security headers verified";
+    },
+  },
+  {
+    path: "/api/health",
+    label: "Health endpoint",
+    expected: "application/json",
+    validate: async (response) => {
+      const payload = await response.json();
+      if (payload?.status !== "ok") {
+        throw new Error("Health response did not contain status=ok");
+      }
+      if (!response.headers.get("cache-control")?.includes("no-store")) {
+        throw new Error("Health response must disable caching");
+      }
+      return "status=ok, no-store";
+    },
+  },
+  {
+    path: "/robots.txt",
+    label: "Robots.txt",
+    expected: "text/plain",
+    validate: async (response) => {
+      const body = await response.text();
+      if (!body.toLowerCase().includes("sitemap")) {
+        throw new Error("Robots.txt does not advertise the sitemap");
+      }
+      return "sitemap reference found";
+    },
+  },
+  {
+    path: "/sitemap.xml",
+    label: "XML sitemap",
+    expected: "xml",
+    validate: async (response) => {
+      const body = await response.text();
+      if (!body.includes("<urlset") && !body.includes("<sitemapindex")) {
+        throw new Error("Sitemap does not contain a valid XML sitemap root");
+      }
+      if (!body.includes("<loc>")) {
+        throw new Error("Sitemap contains no location entries");
+      }
+      return "XML root and URL entries found";
+    },
+  },
 ];
 
 let failed = false;
@@ -14,26 +74,15 @@ for (const check of checks) {
       signal: AbortSignal.timeout(20000),
       headers: { "user-agent": "sky-view-store-preview-smoke-check/1.0" },
     });
-    const contentType = response.headers.get("content-type") || "";
-    let detail = "";
-    if (check.path === "/api/health" && response.ok) {
-      const payload = await response.json();
-      if (payload?.status !== "ok") {
-        throw new Error("Health response did not contain status=ok");
-      }
-      detail = " (status=ok)";
-    } else if (check.path === "/" && response.ok) {
-      const html = await response.text();
-      if (!html.toLowerCase().includes("sky view")) {
-        throw new Error("Homepage response did not contain the Sky View brand");
-      }
-      detail = " (brand marker found)";
-    }
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    if (!contentType.includes(check.expected)) {
+
+    const contentType = response.headers.get("content-type") || "";
+    if (!contentType.toLowerCase().includes(check.expected)) {
       throw new Error(`Unexpected content type: ${contentType || "missing"}`);
     }
-    console.log(`PASS  ${check.label}: ${response.status}${detail}`);
+
+    const detail = check.validate ? await check.validate(response) : "";
+    console.log(`PASS  ${check.label}: ${response.status}${detail ? ` (${detail})` : ""}`);
   } catch (error) {
     failed = true;
     console.error(`FAIL  ${check.label}: ${error instanceof Error ? error.message : String(error)}`);
