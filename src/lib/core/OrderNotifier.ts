@@ -36,10 +36,9 @@ export class OrderNotifier {
   }
 
   private async sendEmail(order: Order) {
-    const emailItems = await this.buildEmailItems(order);
-    const html = this.generateOrderEmailHtml(order, emailItems);
-
     try {
+      const emailItems = await this.buildEmailItems(order);
+      const html = this.generateOrderEmailHtml(order, emailItems);
       await this.payload.sendEmail({
         to: order.email,
         subject: `${messages.order_notifier.email.subjectPrefix}${order.id}`,
