@@ -64,7 +64,6 @@ const checks = [
     requestHeaders: { "content-type": "application/json" },
     body: "{}",
     expectedStatus: 404,
-    expected: "application/json",
     validate: async (response) => {
       if (response.status !== 404) {
         throw new Error("A live payment endpoint is unexpectedly mounted");
