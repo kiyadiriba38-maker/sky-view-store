@@ -44,6 +44,25 @@ export const Reviews: CollectionConfig = {
           : rawProduct;
         if (!productId) throw new Error("A product is required for a review.");
 
+        const existingReview = await req.payload.find({
+          collection: "reviews",
+          depth: 0,
+          limit: 1,
+          pagination: false,
+          overrideAccess: true,
+          where: {
+            and: [
+              { product: { equals: productId } },
+              { authorEmail: { equals: req.user.email } },
+              { isDemo: { equals: false } },
+            ],
+          },
+          select: { id: true },
+        });
+        if (existingReview.docs.length > 0) {
+          throw new Error("You have already reviewed this product.");
+        }
+
         const orders = await req.payload.find({
           collection: "orders",
           depth: 0,
