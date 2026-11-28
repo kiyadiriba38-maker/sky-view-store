@@ -57,6 +57,12 @@ The GitHub Actions workflow `.github/workflows/marketplace-checks.yml` runs the 
 
 The isolated development database branch contains 25 demo categories, 1,000 demo products, and 2,000 demo reviews. Demo records are explicitly marked and must not be treated as real customer orders, seller performance, or revenue.
 
+## Database seeding safety
+
+- `pnpm seed` resets the connected database before seeding. It is blocked in production and requires the temporary `ALLOW_DATABASE_RESET=true` opt-in. Use it only with a disposable development database.
+- `pnpm seed:marketplace` adds or refreshes demo catalogue content without resetting the database. It is blocked in production and requires `ALLOW_DEMO_SEED=true` after confirming the development database connection.
+- Never set either opt-in on the production service.
+
 ## Deployment
 
 The project is deployed from the feature branch to the isolated Render preview service. Configure the environment values from [`.env.example`](.env.example) in the Render dashboard; do not commit secrets. Review the [Google sign-in setup](docs/google-sign-in-setup.md) for OAuth and adult-moderator setup.
