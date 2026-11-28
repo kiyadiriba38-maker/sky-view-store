@@ -1,9 +1,7 @@
 {
   "user": {
-    "email": "admin@admin.com",
-    "password": "admin",
     "roles": ["admin"],
-    "name": "admin"
+    "name": "Store administrator"
   },
   "pages": [
     {
