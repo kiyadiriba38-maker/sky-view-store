@@ -10,6 +10,17 @@ type LocaleConfig = {
 
 type StorageProvider = "vercel" | "s3";
 
+const configuredStorageProvider = process.env.STORAGE_PROVIDER?.trim();
+if (
+  configuredStorageProvider &&
+  configuredStorageProvider !== "vercel" &&
+  configuredStorageProvider !== "s3"
+) {
+  throw new Error(
+    `Unsupported STORAGE_PROVIDER "${configuredStorageProvider}". Use "vercel", "s3", or leave it unset for local development storage.`,
+  );
+}
+
 const LOCALE_CONFIG: Record<AppLocale, LocaleConfig> = {
   en: {
     lang: "en",
@@ -100,7 +111,7 @@ export const appConfig: AppConfig = {
   PREVIEW_SECRET: process.env.PREVIEW_SECRET as string,
   PAYLOAD_SECRET: process.env.PAYLOAD_SECRET as string,
 
-  STORAGE_PROVIDER: process.env.STORAGE_PROVIDER as StorageProvider,
+  STORAGE_PROVIDER: configuredStorageProvider as StorageProvider | undefined,
   STORAGE_URL: process.env.NEXT_PUBLIC_STORAGE_URL,
 
   BLOB_TOKEN: process.env.BLOB_TOKEN as string,
