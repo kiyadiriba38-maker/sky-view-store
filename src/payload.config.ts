@@ -99,6 +99,7 @@ export default buildConfig({
       })
     : undefined,
   cors: [appConfig.BASE_URL],
+  csrf: [appConfig.BASE_URL],
   plugins,
   secret: appConfig.PAYLOAD_SECRET,
   typescript: {
