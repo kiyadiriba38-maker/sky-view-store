@@ -10,6 +10,7 @@ import type { Payload } from "payload";
 
 type GoogleClaims = {
   aud?: string | string[];
+  azp?: string;
   email?: string;
   email_verified?: boolean;
   exp?: number;
@@ -56,12 +57,17 @@ async function verifyGoogleCredential(
 
   const claims = decodeSegment<GoogleClaims>(parts[1]);
   const now = Math.floor(Date.now() / 1000);
-  const audienceMatches = Array.isArray(claims.aud)
+  const audienceIsMultiple = Array.isArray(claims.aud);
+  const audienceMatches = audienceIsMultiple
     ? claims.aud.includes(clientId)
     : claims.aud === clientId;
+  const authorizedPartyMatches = audienceIsMultiple
+    ? claims.azp === clientId
+    : !claims.azp || claims.azp === clientId;
 
   if (
     !audienceMatches ||
+    !authorizedPartyMatches ||
     !["https://accounts.google.com", "accounts.google.com"].includes(claims.iss ?? "") ||
     typeof claims.exp !== "number" ||
     claims.exp <= now ||
