@@ -9,7 +9,6 @@ import {
   type CheckoutFormProps,
 } from "@/lib/core/types/form";
 import { postJson } from "@/lib/core/util";
-import { stripeConfig } from "@/lib/stripe/config";
 
 const demoPaymentMethods = [
   { value: "telebirr", label: "Telebirr", detail: "Mobile money demo" },
@@ -39,15 +38,6 @@ export default function CheckoutForm({
     },
     [cartId, paymentMethod],
   );
-
-  if (stripeConfig.ENABLED) {
-    return (
-      <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
-        Real payment checkout is disabled for this store. Turn off the Stripe
-        environment setting before accepting orders.
-      </div>
-    );
-  }
 
   return (
     <div className="w-full">
