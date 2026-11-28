@@ -57,7 +57,6 @@ export const Reviews: CollectionConfig = {
               { isDemo: { equals: false } },
             ],
           },
-          select: { id: true },
         });
         if (existingReview.docs.length > 0) {
           throw new Error("You have already reviewed this product.");
