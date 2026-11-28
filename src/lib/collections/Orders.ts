@@ -154,7 +154,7 @@ export const Orders: CollectionOverride = ({ defaultCollection }) => {
         name: "isDemoOrder",
         type: "checkbox",
         defaultValue: true,
-        admin: { position: "sidebar", readOnly: true, description: "All orders remain simulated until real payments are approved and activated." },
+        admin: { position: "sidebar", readOnly: true, description: "All orders are simulated. No payment provider is connected." },
       },
       {
         name: "demoPaymentMethod",
