@@ -48,7 +48,7 @@ export const Sellers: CollectionConfig = {
       path: "/me/metrics",
       method: "get",
       handler: async (req) => {
-        if (!req.user) return Response.json({ message: "Sign in to view seller metrics." }, { status: 401 });
+        if (!req.user) return Response.json({ message: "Sign in to view seller metrics." }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
 
         const sellerResult = await req.payload.find({
           collection: "sellers" as never,
@@ -66,7 +66,7 @@ export const Sellers: CollectionConfig = {
           }>;
         };
         const seller = sellerResult.docs[0];
-        if (!seller) return Response.json({ message: "Seller profile not found." }, { status: 404 });
+        if (!seller) return Response.json({ message: "Seller profile not found." }, { status: 404, headers: { "Cache-Control": "private, no-store" } });
 
         const productResult = await req.payload.find({
           collection: "products",
@@ -141,7 +141,7 @@ export const Sellers: CollectionConfig = {
             approvedSellerCount: approvedSellerResult.docs.length,
             badges,
           },
-        });
+        }, { headers: { "Cache-Control": "private, no-store" } });
       },
     },
   ],
