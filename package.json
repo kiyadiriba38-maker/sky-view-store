@@ -21,7 +21,8 @@
     "reinstall": "rm -rf tsconfig.tsbuildinfo .next node_modules  pnpm-lock.yaml && pnpm install",
     "reinstall:full": "rm -rf pnpm-lock.yaml .next .turbo node_modules && pnpm store prune && pnpm install",
     "seed:marketplace": "pnpm tsx seed/marketplace-demo.ts",
-    "smoke:preview": "node scripts/smoke-preview.mjs"
+    "smoke:preview": "node scripts/smoke-preview.mjs",
+    "bootstrap:admin": "tsx scripts/bootstrap-admin.ts"
   },
   "dependencies": {
     "@payloadcms/admin-bar": "3.90.2",
