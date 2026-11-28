@@ -26,7 +26,12 @@ export async function POST(request: NextRequest) {
   if (rawBody.length > 20_000) {
     return NextResponse.json({ message: "Google sign-in request is too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
   }
-  const body = JSON.parse(rawBody) as { credential?: unknown };
+  let body: { credential?: unknown } | null = null;
+  try {
+    body = JSON.parse(rawBody) as { credential?: unknown };
+  } catch {
+    return NextResponse.json({ message: "Google sign-in request is invalid." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
   if (!nonce || nonce.length > 256 || typeof body?.credential !== "string" || !body.credential) {
     return NextResponse.json({ message: "Google sign-in could not be verified. Please try again." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
