@@ -12,7 +12,9 @@ export const stripeConfig = {
    * order (no card step), and Orders skips payment verification entirely —
    * see the `stripeConfig.ENABLED` checks in checkout-form.tsx and Orders.ts.
    */
-  ENABLED: process.env.NEXT_PUBLIC_ENABLE_STRIPE === "true",
+  // Sky View Store is demo-checkout only. No environment variable can
+  // enable live payment processing in this project.
+  ENABLED: false,
   SECRET_KEY: process.env.STRIPE_SECRET_KEY as string,
   PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY as string,
   WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET as string,
