@@ -1,7 +1,6 @@
-import "dotenv/config";
-import dotenv from "dotenv";
-dotenv.config();
-import SeedService from "./index";
+import { loadEnvConfig } from "@next/env";
+
+loadEnvConfig(process.cwd());
 
 // pnpm tsx  seed/run.ts
 export const resetDb = async () => {
@@ -32,6 +31,7 @@ async function run() {
     );
   }
 
+  const { default: SeedService } = await import("./index");
   await resetDb();
   await new SeedService("seed").run();
 
