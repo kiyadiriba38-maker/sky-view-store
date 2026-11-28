@@ -14,7 +14,10 @@ export async function POST(request: NextRequest) {
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) {
-    return NextResponse.json({ message: "Google sign-in has not been configured yet." }, { status: 503 });
+    return NextResponse.json(
+      { message: "Google sign-in has not been configured yet." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
   }
 
   const nonce = request.cookies.get("sv-google-nonce")?.value;
@@ -71,7 +74,7 @@ export async function POST(request: NextRequest) {
   } catch {
     const response = NextResponse.json(
       { message: "Google sign-in failed. Please try again." },
-      { status: 401 },
+      { status: 401, headers: { "Cache-Control": "no-store" } },
     );
     response.cookies.set("sv-google-nonce", "", {
       httpOnly: true,
