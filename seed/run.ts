@@ -24,6 +24,14 @@ async function run() {
     );
   }
 
+  const seedAdminEmail = process.env.SEED_ADMIN_EMAIL?.trim();
+  const seedAdminPassword = process.env.SEED_ADMIN_PASSWORD;
+  if (!seedAdminEmail || !seedAdminPassword || seedAdminPassword.length < 16) {
+    throw new Error(
+      "Set SEED_ADMIN_EMAIL and a SEED_ADMIN_PASSWORD of at least 16 characters before resetting and seeding the development database.",
+    );
+  }
+
   await resetDb();
   await new SeedService("seed").run();
 
