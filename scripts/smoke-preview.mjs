@@ -40,6 +40,7 @@ const checks = [
     path: "/api/auth/google/nonce",
     label: "Google sign-in nonce",
     expected: "application/json",
+    expectedStatuses: [200, 503],
     validate: async (response) => {
       if (![200, 503].includes(response.status)) {
         throw new Error(`Unexpected Google sign-in configuration status: ${response.status}`);
@@ -115,9 +116,11 @@ for (const check of checks) {
       },
     });
     if (
-      check.expectedStatus != null
-        ? response.status !== check.expectedStatus
-        : !response.ok
+      check.expectedStatuses
+        ? !check.expectedStatuses.includes(response.status)
+        : check.expectedStatus != null
+          ? response.status !== check.expectedStatus
+          : !response.ok
     ) {
       throw new Error(`HTTP ${response.status}`);
     }
