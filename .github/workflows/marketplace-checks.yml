@@ -34,6 +34,8 @@ jobs:
         run: pnpm typecheck
       - name: ESLint
         run: pnpm lint
+      - name: Validate preview smoke script syntax
+        run: node --check scripts/smoke-preview.mjs
 
   production-build:
     runs-on: ubuntu-latest
