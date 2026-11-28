@@ -68,11 +68,12 @@ The isolated development database branch contains 25 demo categories, 1,000 demo
 A responsible adult store owner must create the first administrator from a trusted machine connected to the intended database. The one-time command refuses to run without explicit confirmation, a unique email, and a strong password:
 
 ```bash
-ALLOW_ADMIN_BOOTSTRAP=true
-CONFIRM_ADMIN_BOOTSTRAP=CREATE_FIRST_ADMIN
-BOOTSTRAP_ADMIN_EMAIL=owner@example.com
-BOOTSTRAP_ADMIN_PASSWORD=<unique-password-at-least-16-characters>
+export ALLOW_ADMIN_BOOTSTRAP=true
+export CONFIRM_ADMIN_BOOTSTRAP=CREATE_FIRST_ADMIN
+export BOOTSTRAP_ADMIN_EMAIL=owner@example.com
+export BOOTSTRAP_ADMIN_PASSWORD='replace-with-a-unique-password-of-16-or-more-characters'
 pnpm bootstrap:admin
+unset ALLOW_ADMIN_BOOTSTRAP CONFIRM_ADMIN_BOOTSTRAP BOOTSTRAP_ADMIN_EMAIL BOOTSTRAP_ADMIN_PASSWORD
 ```
 
 Set these values only in the temporary shell environment for the command; do not commit them or leave them on the hosted service. The bootstrap command refuses to create another administrator once one already exists. After setup, sign in normally and set `LISTING_MODERATOR_EMAIL` to the responsible adult administrator's email if seller listing moderation is ready.
