@@ -37,6 +37,27 @@ const checks = [
     },
   },
   {
+    path: "/api/auth/google/nonce",
+    label: "Google sign-in nonce",
+    expected: "application/json",
+    validate: async (response) => {
+      if (![200, 503].includes(response.status)) {
+        throw new Error(`Unexpected Google sign-in configuration status: ${response.status}`);
+      }
+      if (!response.headers.get("cache-control")?.includes("no-store")) {
+        throw new Error("Google sign-in nonce response must disable caching");
+      }
+      const payload = await response.json();
+      if (response.status === 200 && (typeof payload?.nonce !== "string" || !payload.nonce)) {
+        throw new Error("Configured Google sign-in did not return a nonce");
+      }
+      if (response.status === 503 && !payload?.message) {
+        throw new Error("Unconfigured Google sign-in did not return a status message");
+      }
+      return response.status === 200 ? "nonce issued, no-store" : "configuration required, no-store";
+    },
+  },
+  {
     path: "/robots.txt",
     label: "Robots.txt",
     expected: "text/plain",
