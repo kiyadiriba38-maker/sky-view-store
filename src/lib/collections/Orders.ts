@@ -28,6 +28,12 @@ import {
 } from "@/lib/core/types/types";
 import { isValidOrderStatusTransition } from "@/lib/core/util";
 
+const privateJson = (body: unknown, init?: ResponseInit) => {
+  const headers = new Headers(init?.headers);
+  headers.set("Cache-Control", "private, no-store");
+  return Response.json(body, { ...init, headers });
+};
+
 type InventoryCollection = typeof CollectionName.products | "variants";
 
 const changeInventoryAtomically = async ({
@@ -242,14 +248,14 @@ export const Orders: CollectionOverride = ({ defaultCollection }) => {
         method: "post",
         handler: async (req) => {
           if (!req.user) {
-            return Response.json({ message: "Sign in to request a return." }, { status: 401 });
+            return privateJson({ message: "Sign in to request a return." }, { status: 401 });
           }
 
           await addDataAndFileToRequest(req);
           const id = req.routeParams?.id;
           const reason = typeof req.data?.reason === "string" ? req.data.reason.trim() : "";
           if (!id || reason.length < 10 || reason.length > 1000) {
-            return Response.json({ message: "Please provide a return reason between 10 and 1,000 characters." }, { status: 400 });
+            return privateJson({ message: "Please provide a return reason between 10 and 1,000 characters." }, { status: 400 });
           }
 
           const order = await req.payload.findByID({
@@ -262,15 +268,15 @@ export const Orders: CollectionOverride = ({ defaultCollection }) => {
             ? order.customer.id
             : order.customer;
           if (String(customer ?? "") !== String(req.user.id)) {
-            return Response.json({ message: "You can only request a return for your own order." }, { status: 403 });
+            return privateJson({ message: "You can only request a return for your own order." }, { status: 403 });
           }
           if (order.status !== OrderStatus.DONE) {
-            return Response.json({ message: "Return requests are available after an order is marked delivered." }, { status: 400 });
+            return privateJson({ message: "Return requests are available after an order is marked delivered." }, { status: 400 });
           }
 
           const returnStatus = (order as typeof order & { returnRequestStatus?: string }).returnRequestStatus ?? "none";
           if (returnStatus !== "none") {
-            return Response.json({ message: "A return request has already been submitted for this order." }, { status: 409 });
+            return privateJson({ message: "A return request has already been submitted for this order." }, { status: 409 });
           }
 
           const updated = await req.payload.update({
@@ -304,7 +310,7 @@ export const Orders: CollectionOverride = ({ defaultCollection }) => {
             targetId: order.id,
             summary: `Return request submitted for order #${order.id}.`,
           });
-          return Response.json({
+          return privateJson({
             message: isDemo
               ? "Demo return request recorded. This only simulates the review process; no real refund or payment is involved."
               : "Your return request has been submitted for review.",
@@ -317,14 +323,14 @@ export const Orders: CollectionOverride = ({ defaultCollection }) => {
         method: "post",
         handler: async (req) => {
           if (!isAdmin({ req })) {
-            return Response.json({ message: "Forbidden" }, { status: 403 });
+            return privateJson({ message: "Forbidden" }, { status: 403 });
           }
 
           await addDataAndFileToRequest(req);
           const id = req.routeParams?.id;
           const nextStatus = req.data?.status;
           if (!id || typeof nextStatus !== "string") {
-            return Response.json(
+            return privateJson(
               { message: "status is required" },
               { status: 400 },
             );
@@ -341,7 +347,7 @@ export const Orders: CollectionOverride = ({ defaultCollection }) => {
               nextStatus,
             )
           ) {
-            return Response.json(
+            return privateJson(
               { message: "Invalid status transition" },
               { status: 400 },
             );
@@ -354,7 +360,7 @@ export const Orders: CollectionOverride = ({ defaultCollection }) => {
             req,
           });
 
-          return Response.json(updated);
+          return privateJson(updated);
         },
       },
     ],
