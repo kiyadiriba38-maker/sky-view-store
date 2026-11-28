@@ -58,6 +58,21 @@ const checks = [
     },
   },
   {
+    path: "/api/stripe/create-payment-intent",
+    label: "Live payment endpoint remains disabled",
+    method: "POST",
+    requestHeaders: { "content-type": "application/json" },
+    body: "{}",
+    expectedStatus: 404,
+    expected: "application/json",
+    validate: async (response) => {
+      if (response.status !== 404) {
+        throw new Error("A live payment endpoint is unexpectedly mounted");
+      }
+      return "no payment endpoint is exposed";
+    },
+  },
+  {
     path: "/robots.txt",
     label: "Robots.txt",
     expected: "text/plain",
@@ -91,11 +106,22 @@ let failed = false;
 for (const check of checks) {
   try {
     const response = await fetch(new URL(check.path, baseUrl), {
+      method: check.method || "GET",
+      body: check.body,
       redirect: "follow",
       signal: AbortSignal.timeout(20000),
-      headers: { "user-agent": "sky-view-store-preview-smoke-check/1.0" },
+      headers: {
+        "user-agent": "sky-view-store-preview-smoke-check/1.0",
+        ...(check.requestHeaders || {}),
+      },
     });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    if (
+      check.expectedStatus != null
+        ? response.status !== check.expectedStatus
+        : !response.ok
+    ) {
+      throw new Error(`HTTP ${response.status}`);
+    }
 
     const contentType = response.headers.get("content-type") || "";
     if (!contentType.toLowerCase().includes(check.expected)) {
