@@ -8,7 +8,7 @@ export async function GET() {
   if (!process.env.GOOGLE_CLIENT_ID) {
     return NextResponse.json(
       { message: "Google sign-in has not been configured yet." },
-      { status: 503 },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   }
 
