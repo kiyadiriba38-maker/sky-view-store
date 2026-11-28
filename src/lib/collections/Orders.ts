@@ -27,11 +27,6 @@ import {
   OrderStatus,
 } from "@/lib/core/types/types";
 import { isValidOrderStatusTransition } from "@/lib/core/util";
-import { stripeConfig } from "@/lib/stripe/config";
-import {
-  stripePaymentIntentField,
-  verifyStripePaymentIntent,
-} from "@/lib/stripe/server";
 
 type InventoryCollection = typeof CollectionName.products | "variants";
 
@@ -198,8 +193,6 @@ export const Orders: CollectionOverride = ({ defaultCollection }) => {
         access: { create: () => false, update: isAdmin },
         admin: { position: "sidebar", readOnly: true },
       },
-      // Stripe integration touch point 1/2 — see @/lib/stripe/server
-      stripePaymentIntentField,
       {
         name: "OrderView",
         type: "ui",
@@ -577,7 +570,7 @@ export const Orders: CollectionOverride = ({ defaultCollection }) => {
           if (operation === "create") {
             if (!req.user) throw new Error("Sign in before placing an order.");
             data.status = OrderStatus.NEW;
-            data.isDemoOrder = !stripeConfig.ENABLED;
+            data.isDemoOrder = true;
             data.customer = req.user.id;
             // Order notifications must go only to the authenticated account
             // address, never an arbitrary address supplied in the request.
@@ -744,20 +737,8 @@ export const Orders: CollectionOverride = ({ defaultCollection }) => {
 
           const verifiedTotal = snapshot.reduce((total, item) => total + item.lineTotal, 0);
 
-          // Verify payment against the same server-calculated amount stored
-          // on the order, not a potentially stale cart subtotal.
-          if (
-            stripeConfig.ENABLED &&
-            operation === "create" &&
-            !isAdmin({ req })
-          ) {
-            await verifyStripePaymentIntent({
-              paymentIntentId: data.paymentIntentId,
-              cartId,
-              expectedAmount: verifiedTotal,
-              payload: req.payload,
-            });
-          }
+          // Orders are always recorded as simulated checkout transactions.
+          // No payment provider is contacted by this application.
 
           data.items = snapshot;
           data.amount = verifiedTotal;
