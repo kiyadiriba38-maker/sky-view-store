@@ -39,6 +39,13 @@ export const Users: CollectionConfig = {
         if (!data) return data;
         // Only an administrator may assign privileged roles. This also
         // protects public registration if a caller submits roles: ["admin"].
+        if (
+          req.context?.allowInitialAdminBootstrap === true &&
+          Array.isArray(data.roles) &&
+          data.roles.includes("admin")
+        ) {
+          return data;
+        }
         if (!isAdmin({ req })) {
           return { ...data, roles: ["customer"] };
         }
