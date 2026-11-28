@@ -1,5 +1,4 @@
 import type { MetadataRoute } from "next";
-
 import appConfig from "@/lib/core/config";
 
 export default function robots(): MetadataRoute.Robots {
@@ -8,7 +7,21 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        allow: ["/", "/shop", "/categories", "/category/", "/product/", "/deals", "/about", "/help"],
+        disallow: [
+          "/admin",
+          "/api/",
+          "/account",
+          "/cart",
+          "/checkout",
+          "/demo-cart",
+          "/demo-checkout",
+          "/demo-orders",
+          "/seller",
+          "/wishlist",
+          "/compare",
+          "/preview/",
+        ],
       },
     ],
     sitemap: `${appConfig.BASE_URL}/sitemap.xml`,
