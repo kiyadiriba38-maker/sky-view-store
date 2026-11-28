@@ -88,6 +88,7 @@ const ActionItem = ({
     <Button
       variant="select"
       selected={selected}
+      aria-pressed={Boolean(selected)}
       onClick={onClick}
       className="my-2 flex w-full items-center justify-between text-sm"
     >
@@ -133,8 +134,15 @@ export default function AccessibilityBar() {
       if (!panelRef.current?.contains(e.target as Node)) setOpen(false);
     };
 
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", onClickAway);
-    return () => document.removeEventListener("mousedown", onClickAway);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onClickAway);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [open]);
 
   const buttons = createAccessibilityButtons(
@@ -167,6 +175,7 @@ export default function AccessibilityBar() {
         className="h-10 w-9 rounded-r-full rounded-l-none border border-amber-300/30 bg-[#17130e] p-0 text-amber-300 shadow-[0_8px_24px_rgba(0,0,0,0.3)] transition-colors hover:bg-[#2a2115]"
         aria-label={t("title")}
         aria-expanded={open}
+        aria-controls="sv-accessibility-panel"
       >
         <BsUniversalAccessCircle />
       </Button>
@@ -174,6 +183,9 @@ export default function AccessibilityBar() {
       {open && (
         <div
           ref={panelRef}
+          id="sv-accessibility-panel"
+          role="dialog"
+          aria-label={t("title")}
           className="ml-2 w-56 rounded-xl border border-amber-400/20 bg-[#171717] p-3 text-white shadow-[0_18px_55px_rgba(0,0,0,0.45)]"
         >
           <div className="mb-3 border-b border-white/10 pb-2 font-semibold tracking-wide text-amber-300">{t("title")}</div>
