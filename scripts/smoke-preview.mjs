@@ -123,7 +123,7 @@ for (const check of checks) {
     }
 
     const contentType = response.headers.get("content-type") || "";
-    if (!contentType.toLowerCase().includes(check.expected)) {
+    if (check.expected && !contentType.toLowerCase().includes(check.expected)) {
       throw new Error(`Unexpected content type: ${contentType || "missing"}`);
     }
 
