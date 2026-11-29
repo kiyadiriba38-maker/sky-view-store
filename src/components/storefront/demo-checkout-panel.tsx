@@ -50,8 +50,8 @@ const formatETB = (amount: number) =>
 
 export default function DemoCheckoutPanel() {
   const [items, setItems] = useState<CartLine[]>([]);
-  const [name, setName] = useState("");
-  const [address, setAddress] = useState("");
+  const name = "Demo customer";
+  const address = "Sample address, Addis Ababa";
   const [payment, setPayment] = useState(paymentOptions[0]);
   const [order, setOrder] = useState<DemoOrder | null>(null);
   const [storageError, setStorageError] = useState(false);
@@ -137,14 +137,16 @@ export default function DemoCheckoutPanel() {
       <div className="rounded-2xl border border-white/10 bg-[#191919] p-6">
         <h2 className="text-xl font-bold">Delivery details</h2>
         <p className="mt-2 text-xs text-white/45">Use sample information only. Do not enter your real name, home address, or contact details.</p>
-        <label className="mt-5 block text-xs font-semibold">
-          Sample name
-          <input required autoComplete="off" maxLength={80} value={name} onChange={(event) => setName(event.target.value)} className="mt-2 w-full rounded-xl border border-white/15 bg-[#191919] p-3 text-sm outline-none focus:border-amber-300" placeholder="Demo customer" />
-        </label>
-        <label className="mt-4 block text-xs font-semibold">
-          Sample delivery address
-          <input required autoComplete="off" maxLength={240} value={address} onChange={(event) => setAddress(event.target.value)} className="mt-2 w-full rounded-xl border border-white/15 bg-[#191919] p-3 text-sm outline-none focus:border-amber-300" placeholder="Sample address, Addis Ababa" />
-        </label>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-xl border border-white/10 bg-[#121212] p-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Sample customer</p>
+            <p className="mt-2 text-sm font-semibold text-white/85">{name}</p>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-[#121212] p-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Sample delivery location</p>
+            <p className="mt-2 text-sm font-semibold text-white/85">{address}</p>
+          </div>
+        </div>
         <label className="mt-4 block text-xs font-semibold">
           Demo payment method
           <select value={payment} onChange={(event) => setPayment(event.target.value)} className="mt-2 w-full rounded-xl border border-white/15 bg-[#191919] p-3 text-sm text-white outline-none focus:border-amber-300">
@@ -172,7 +174,7 @@ export default function DemoCheckoutPanel() {
           <span>Total (demo)</span>
           <b>{formatETB(total)}</b>
         </div>
-        <button type="submit" disabled={!name.trim() || !address.trim()} className="mt-5 w-full rounded-full bg-amber-300 px-5 py-3 text-sm font-extrabold text-[#17120b] transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-50">
+        <button type="submit" disabled={!items.length} className="mt-5 w-full rounded-full bg-amber-300 px-5 py-3 text-sm font-extrabold text-[#17120b] transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-50">
           Place simulated order
         </button>
       </aside>
