@@ -16,8 +16,8 @@ type CartLine = {
 const isCartLine = (value: unknown): value is CartLine => {
   if (!value || typeof value !== "object") return false;
   const item = value as Partial<CartLine>;
-  return typeof item.slug === "string" && item.slug.length > 0 &&
-    typeof item.title === "string" && item.title.length > 0 &&
+  return typeof item.slug === "string" && item.slug.length > 0 && item.slug.length <= 180 &&
+    typeof item.title === "string" && item.title.trim().length > 0 && item.title.length <= 240 &&
     typeof item.image === "string" &&
     (item.image.startsWith("/") && !item.image.startsWith("//") || /^https:\/\//i.test(item.image)) &&
     typeof item.priceETB === "number" && Number.isFinite(item.priceETB) &&
