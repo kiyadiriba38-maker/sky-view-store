@@ -15,12 +15,14 @@ type AddState = "idle" | "added" | "error";
 function isCartLine(value: unknown): value is CartLine {
   if (!value || typeof value !== "object") return false;
   const line = value as Partial<CartLine>;
-  return typeof line.slug === "string" &&
-    typeof line.title === "string" &&
-    typeof line.image === "string" &&
+  const safeImage = typeof line.image === "string" &&
+    ((line.image.startsWith("/") && !line.image.startsWith("//")) || /^https:\/\//i.test(line.image));
+  return typeof line.slug === "string" && line.slug.length > 0 && line.slug.length <= 180 &&
+    typeof line.title === "string" && line.title.trim().length > 0 && line.title.length <= 240 &&
+    safeImage &&
     typeof line.priceETB === "number" &&
     Number.isFinite(line.priceETB) &&
-    line.priceETB >= 0 &&
+    line.priceETB >= 0 && line.priceETB <= 1_000_000_000 &&
     typeof line.quantity === "number" &&
     Number.isInteger(line.quantity) &&
     line.quantity > 0 &&
@@ -36,9 +38,10 @@ export default function DemoAddToCart({
 
   const add = () => {
     if (
-      !product.slug ||
-      !product.title ||
-      !product.image ||
+      typeof product.slug !== "string" || product.slug.length > 180 ||
+      typeof product.title !== "string" || !product.title.trim() || product.title.length > 240 ||
+      typeof product.image !== "string" ||
+      !((product.image.startsWith("/") && !product.image.startsWith("//")) || /^https:\/\//i.test(product.image)) ||
       !Number.isFinite(product.priceETB) ||
       product.priceETB < 0
     ) {
