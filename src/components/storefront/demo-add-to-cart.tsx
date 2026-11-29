@@ -10,7 +10,7 @@ type CartLine = {
   quantity: number;
 };
 
-type AddState = "idle" | "added" | "error";
+type AddState = "idle" | "added" | "limit" | "error";
 
 function isCartLine(value: unknown): value is CartLine {
   if (!value || typeof value !== "object") return false;
@@ -43,7 +43,7 @@ export default function DemoAddToCart({
       typeof product.image !== "string" ||
       !((product.image.startsWith("/") && !product.image.startsWith("//")) || /^https:\/\//i.test(product.image)) ||
       !Number.isFinite(product.priceETB) ||
-      product.priceETB < 0
+      product.priceETB < 0 || product.priceETB > 1_000_000_000
     ) {
       setState("error");
       return;
@@ -53,10 +53,14 @@ export default function DemoAddToCart({
       const stored: unknown = JSON.parse(localStorage.getItem("sv-demo-cart") || "[]");
       const current = Array.isArray(stored) ? stored.filter(isCartLine) : [];
       const existing = current.find((line) => line.slug === product.slug);
+      if (existing && existing.quantity >= 99) {
+        setState("limit");
+        return;
+      }
       const next = existing
         ? current.map((line) =>
             line.slug === product.slug
-              ? { ...line, quantity: Math.min(99, line.quantity + 1) }
+              ? { ...line, quantity: line.quantity + 1 }
               : line,
           )
         : [...current, { ...product, quantity: 1 }];
@@ -79,15 +83,19 @@ export default function DemoAddToCart({
       >
         {state === "added"
           ? "Added to demo cart ✓"
-          : state === "error"
-            ? "Could not add — try again"
+          : state === "limit"
+            ? "Quantity limit reached"
+            : state === "error"
+              ? "Could not add — try again"
             : "Add to demo cart"}
       </button>
       <span role="status" aria-live="polite" className="min-h-4 text-[11px] text-amber-100/75">
         {state === "added"
           ? "This sample item is in your demo cart."
-          : state === "error"
-            ? "Browser storage is unavailable or the sample item is invalid."
+          : state === "limit"
+            ? "You can add up to 99 of each demo item."
+            : state === "error"
+              ? "Browser storage is unavailable or the sample item is invalid."
             : ""}
       </span>
     </div>
