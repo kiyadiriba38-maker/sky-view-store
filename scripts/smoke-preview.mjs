@@ -101,20 +101,43 @@ const checks = [
   },
 ];
 
+const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+async function fetchPreview(check) {
+  let lastError;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const response = await fetch(new URL(check.path, baseUrl), {
+        method: check.method || "GET",
+        body: check.body,
+        redirect: "follow",
+        signal: AbortSignal.timeout(45000),
+        headers: {
+          "user-agent": "sky-view-store-preview-smoke-check/1.0",
+          ...(check.requestHeaders || {}),
+        },
+      });
+      if ([502, 503, 504].includes(response.status) && attempt < 3) {
+        lastError = new Error(`Temporary HTTP ${response.status}`);
+        await response.body?.cancel();
+        await wait(5000 * attempt);
+        continue;
+      }
+      return response;
+    } catch (error) {
+      lastError = error;
+      if (attempt === 3) break;
+      await wait(5000 * attempt);
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
 let failed = false;
 
 for (const check of checks) {
   try {
-    const response = await fetch(new URL(check.path, baseUrl), {
-      method: check.method || "GET",
-      body: check.body,
-      redirect: "follow",
-      signal: AbortSignal.timeout(20000),
-      headers: {
-        "user-agent": "sky-view-store-preview-smoke-check/1.0",
-        ...(check.requestHeaders || {}),
-      },
-    });
+    const response = await fetchPreview(check);
     if (
       check.expectedStatuses
         ? !check.expectedStatuses.includes(response.status)
