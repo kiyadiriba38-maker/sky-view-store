@@ -38,7 +38,7 @@ export default function DemoAddToCart({
 
   const add = () => {
     if (
-      typeof product.slug !== "string" || product.slug.length > 180 ||
+      typeof product.slug !== "string" || product.slug.length === 0 || product.slug.length > 180 ||
       typeof product.title !== "string" || !product.title.trim() || product.title.length > 240 ||
       typeof product.image !== "string" ||
       !((product.image.startsWith("/") && !product.image.startsWith("//")) || /^https:\/\//i.test(product.image)) ||
