@@ -27,7 +27,10 @@ export default function CartPageClient() {
       <section className="space-y-3">
         {rows.map(({ item, data }, index) => {
           const { product, variant, isVariant, price, originalPrice } = data;
-          const image = product.meta?.image && typeof product.meta.image === "object" ? resolveMediaUrl(product.meta.image) : null;
+          const productWithDemoImage = product as typeof product & { demoImageUrl?: string | null; productImageUrl?: string | null };
+          const image = product.meta?.image && typeof product.meta.image === "object"
+            ? resolveMediaUrl(product.meta.image)
+            : productWithDemoImage.demoImageUrl ?? productWithDemoImage.productImageUrl ?? null;
           return <article key={item.id ?? index} className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#191919] p-4 sm:flex-row sm:items-center">
             <Link href={`/product/${product.slug}`} className="flex min-w-0 flex-1 items-center gap-4">
               <span className="relative size-20 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-white/[.04]">{image ? <Image src={image} alt={product.title} fill unoptimized sizes="80px" className="object-cover" /> : <span className="grid h-full place-items-center text-2xl text-amber-200/40">✦</span>}</span><span className="min-w-0"><p className="font-semibold">{product.title}</p>
