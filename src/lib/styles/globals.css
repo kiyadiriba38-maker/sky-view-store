@@ -2950,3 +2950,67 @@ html[data-theme="light"] .sv-page .sv-market-header.sv-amber-header.is-scrolled,
     transition: none !important;
   }
 }
+
+
+/* Final homepage visual polish from the 2026-12-02 preview review */
+.sv-home-viewport .sv-cinematic-tabs{
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  width:max-content;
+  max-width:100%;
+  gap:2px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:none;
+  border-radius:16px;
+  padding:4px;
+  margin-top:22px;
+}
+.sv-home-viewport .sv-cinematic-tabs::-webkit-scrollbar{display:none}
+.sv-home-viewport .sv-cinematic-tabs button{
+  flex:0 0 auto;
+  padding:9px 10px;
+  font-size:8px;
+  letter-spacing:.035em;
+}
+.sv-home-viewport .sv-cinematic-tab-panel{
+  min-height:48px;
+  max-width:440px;
+  margin-top:11px;
+  font-size:10px;
+}
+.sv-home-viewport .sv-cinematic-tab-panel b{font-size:10px}
+.sv-home-viewport .sv-cinematic-watermark{opacity:.115}
+.sv-home-viewport .sv-showcase-caption{
+  padding:12px 15px;
+  background:linear-gradient(90deg,rgba(12,12,12,.72),rgba(12,12,12,.22));
+  backdrop-filter:blur(5px);
+  border-left-color:rgba(245,179,55,.8);
+}
+.sv-home-viewport .sv-showcase-caption small{
+  color:#f0c36d;
+  font-size:9px;
+}
+.sv-home-viewport .sv-showcase-caption b{
+  color:#fff3d8;
+  text-shadow:0 2px 18px rgba(0,0,0,.8);
+}
+.sv-home-viewport .sv-cinematic-cta>span{
+  color:rgba(255,240,210,.68);
+  font-size:8px;
+  letter-spacing:.14em;
+}
+@media(max-width:700px){
+  .sv-home-viewport .sv-cinematic-tabs{
+    width:100%;
+    max-width:100%;
+    justify-content:flex-start;
+    margin-top:17px;
+  }
+  .sv-home-viewport .sv-cinematic-tabs button{
+    padding:8px 8px;
+    font-size:7px;
+  }
+  .sv-home-viewport .sv-cinematic-watermark{opacity:.09}
+}
