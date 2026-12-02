@@ -5,6 +5,7 @@ import type { Category, Page, Product, SeoMedia } from "@/payload-types";
 
 import { Price } from "@/components/shared/elements-ssr";
 import ImageVideo from "@/components/shared/image-video";
+import StorefrontImage from "@/components/storefront/storefront-image";
 import { getProductPricing } from "@/lib/core/adapter";
 import appConfig from "@/lib/core/config";
 import { RoutePath } from "@/lib/core/types/types";
@@ -57,6 +58,10 @@ export default function ModelCard({
   tabIndex?: number;
 }) {
   const { description, href, image, product } = resolveModel(model, route);
+  const remoteProductImage = product
+    ? (product as Product & { demoImageUrl?: string | null; productImageUrl?: string | null }).productImageUrl
+      || (product as Product & { demoImageUrl?: string | null }).demoImageUrl
+    : null;
   const pricing = product ? getProductPricing(product) : null;
   const price = pricing?.price;
   const originalPrice = pricing?.originalPrice;
@@ -76,7 +81,14 @@ export default function ModelCard({
       className="group flex h-full min-w-0 w-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white p-2 shadow-sm transition-shadow duration-300 hover:shadow-md sm:rounded-3xl dark:border-neutral-800 dark:bg-black lg:p-3"
     >
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-gray-100 dark:bg-neutral-900">
-        {image ? (
+        {remoteProductImage ? (
+          <StorefrontImage
+            src={remoteProductImage}
+            alt={model.title}
+            sizes="(max-width: 640px) 48vw, (max-width: 1024px) 32vw, 24vw"
+            className="object-cover transition duration-300 ease-in-out group-hover:scale-105"
+          />
+        ) : image ? (
           <ImageVideo
             resource={image}
             variant={hasSquareCardImage ? "card" : undefined}
