@@ -36,7 +36,7 @@ function StorefrontFallbackHeader() {
           <Link href="/shop" className="transition hover:text-amber-300">Shop</Link>
           <Link href="/categories" className="transition hover:text-amber-300">Categories</Link>
           <Link href="/deals" className="transition hover:text-amber-300">Deals</Link>
-          <Link href="/demo-cart" className="transition hover:text-amber-300">Cart</Link>
+          <Link href="/cart" className="transition hover:text-amber-300">Cart</Link>
           <Link href="/account" className="transition hover:text-amber-300">Account</Link>
         </nav>
       </div>
