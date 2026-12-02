@@ -84,6 +84,7 @@ export default function ModelCard({
         {remoteProductImage ? (
           <StorefrontImage
             src={remoteProductImage}
+            fallbackSrc={product ? `https://picsum.photos/seed/sky-view-${encodeURIComponent(product.slug)}/900/900` : null}
             alt={model.title}
             sizes="(max-width: 640px) 48vw, (max-width: 1024px) 32vw, 24vw"
             className="object-cover transition duration-300 ease-in-out group-hover:scale-105"
