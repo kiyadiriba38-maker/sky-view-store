@@ -21,6 +21,25 @@ A futuristic, mobile-responsive marketplace for Ethiopia, built with Next.js 16,
 - **Email:** without an SMTP provider, Payload writes email messages to the service console. Configure a provider before relying on email notifications.
 - **Seller moderation:** keep `LISTING_MODERATOR_EMAIL` unset until a responsible adult store administrator is designated. Seller listings remain unpublished until policy review.
 - **Media:** Render's ephemeral filesystem is not durable storage. Configure Vercel Blob or S3-compatible object storage before relying on uploaded media in production.
+
+### Neon Object Storage on Render
+
+The Neon project is in `aws-us-east-1`. The production and preview branches each have a public-read bucket named `sky-view-product-media`. Configure the matching branch-specific S3 credentials on each Render service; never share a preview credential with production.
+
+Set these Render environment variables (use the endpoint and credentials for that service's Neon branch):
+
+```dotenv
+STORAGE_PROVIDER=s3
+S3_BUCKET=sky-view-product-media
+S3_ENDPOINT=https://<branch-id>.storage.<neon-proxy-host>
+S3_REGION=us-east-1
+S3_ACCESS_KEY_ID=<branch-scoped-Neon-storage-credential-id>
+S3_SECRET_ACCESS_KEY=<branch-scoped-Neon-storage-secret>
+NEXT_PUBLIC_STORAGE_URL=<S3_ENDPOINT>/sky-view-product-media
+BUCKET_PREFIX=sky-view-store
+```
+
+The production bucket is attached to Neon branch `production`; the preview bucket is attached to `sky-view-marketplace-dev`. The S3 endpoint must match the same branch as the credential. The bucket is public-read so uploaded product images can load in storefront pages; only the server receives write credentials. Do not commit credentials or paste them into source files.
 - **Production:** keep the feature branch preview separate from the production service until browser-based checkout, account, admin, and moderation flows have been tested and all required providers are configured.
 
 ## Local development
