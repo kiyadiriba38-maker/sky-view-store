@@ -102,7 +102,8 @@ export function ProductGrid({ products }: { products: Product[] }) {
         const sellerImage = (product as Product & { productImageUrl?: string }).productImageUrl;
         const productCategory = Array.isArray(product.categories) ? product.categories.find((item) => typeof item === "object" && item !== null) : null;
         const categorySlug = productCategory && typeof productCategory === "object" && "slug" in productCategory ? String(productCategory.slug) : "";
-        const image = product.meta?.image && typeof product.meta.image === "object" ? resolveMediaUrl(product.meta.image) : demo ? DEMO_CATEGORIES.find((item) => item.slug === categorySlug)?.image ?? DEMO_CATEGORIES[2].image : sellerImage ?? null;
+        const categoryFallback = DEMO_CATEGORIES.find((item) => item.slug === categorySlug)?.image ?? DEMO_CATEGORIES[2].image;
+        const image = product.meta?.image && typeof product.meta.image === "object" ? resolveMediaUrl(product.meta.image) : sellerImage ?? (demo ? categoryFallback : null);
         const price = Number(product.priceInUSD ?? 0);
         const href = `/product/${product.slug}`;
         return (
