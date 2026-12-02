@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { ProductSinglePage } from "@/lib/core/types/types";
@@ -8,6 +7,7 @@ import GalleryBlock from "@/components/blocks/gallery";
 import ProductDescription from "@/components/shop/product/product-description";
 import ProductReviews from "@/components/shop/product/review";
 import ReportListingButton from "@/components/storefront/report-listing-button";
+import StorefrontImage from "@/components/storefront/storefront-image";
 import { resolveMediaUrl } from "@/lib/core/util";
 import { DEMO_CATEGORIES } from "@/lib/demo/catalog";
 
@@ -36,7 +36,7 @@ export default async function ProductPage({ product }: { product: ProductSingleP
           <div className="sv-product-gallery">
             {heroImage && !product.gallery?.some((item) => item.image && typeof item.image === "object") ? (
               <div className="sv-product-main-image">
-                <Image src={heroImage} alt={product.title} fill unoptimized priority sizes="(max-width: 900px) 100vw, 58vw" className="object-contain" />
+                <StorefrontImage src={heroImage} fallbackSrc={`https://picsum.photos/seed/sky-view-${encodeURIComponent(product.slug)}/1200/1200`} alt={product.title} priority sizes="(max-width: 900px) 100vw, 58vw" className="object-contain" />
               </div>
             ) : null}
             <GalleryBlock images={product.gallery ?? []} id={`product-${product.id}`} variant="product" />
