@@ -110,7 +110,7 @@ if (appConfig.STORAGE_PROVIDER === "vercel") {
     bucket: appConfig.S3_BUCKET,
     config: {
       endpoint: appConfig.S3_ENDPOINT,
-      region: "auto",
+      region: process.env.S3_REGION?.trim() || "us-east-1",
       credentials: {
         accessKeyId: appConfig.S3_ACCESS_KEY_ID,
         secretAccessKey: appConfig.S3_SECRET_ACCESS_KEY,
