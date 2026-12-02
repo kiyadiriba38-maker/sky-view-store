@@ -19,7 +19,14 @@ export default function AccountPage() {
       .then(async (response) => {
         if (!response.ok) throw new Error("Sign in required");
         const data = await response.json();
-        if (active) setUser(data?.user ?? null);
+        const currentUser = data?.user ?? null;
+        if (active && currentUser) {
+          setUser(currentUser);
+        } else if (active) {
+          // Payload can return HTTP 200 with user: null for an expired session.
+          // Treat that as signed out instead of leaving the account page stuck.
+          router.replace("/account/login");
+        }
       })
       .catch(() => {
         if (active) router.replace("/account/login");
@@ -58,7 +65,7 @@ export default function AccountPage() {
             </div>
             <button onClick={signOut} className="mt-8 rounded-full border border-white/15 px-5 py-3 text-[10px] font-bold uppercase tracking-[.17em] text-white/60 transition hover:border-rose-200/40 hover:text-rose-100">Sign out</button>
           </>
-        ) : <p className="mt-8 text-sm text-white/50">Redirecting to sign in…</p>}
+        ) : <p className="mt-8 text-sm text-white/50">Taking you to sign in…</p>}
       </div>
     </main>
   );
