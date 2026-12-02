@@ -59,7 +59,7 @@ export default function AccountPage() {
               <Link href="/seller/apply" className="rounded-xl border border-amber-300/30 bg-amber-300/10 p-5 text-sm font-semibold text-amber-100 transition hover:bg-amber-300/15">Apply to become a seller ↗</Link>
               <Link href="/seller/dashboard" className="rounded-xl border border-white/10 bg-white/[.03] p-5 text-sm font-semibold text-white/80 transition hover:border-amber-300/30">Open Seller Center ↗</Link>
               <Link href="/wishlist" className="rounded-xl border border-white/10 bg-white/[.03] p-5 text-sm font-semibold text-white/80 transition hover:border-amber-300/30">Your wishlist ↗</Link>
-              <Link href="/demo-cart" className="rounded-xl border border-white/10 bg-white/[.03] p-5 text-sm font-semibold text-white/80 transition hover:border-amber-300/30">View your cart ↗</Link>
+              <Link href="/cart" className="rounded-xl border border-white/10 bg-white/[.03] p-5 text-sm font-semibold text-white/80 transition hover:border-amber-300/30">View your cart ↗</Link>
               <Link href="/account/orders" className="rounded-xl border border-white/10 bg-white/[.03] p-5 text-sm font-semibold text-white/80 transition hover:border-amber-300/30">View your orders ↗</Link>
               <Link href="/account/notifications" className="rounded-xl border border-white/10 bg-white/[.03] p-5 text-sm font-semibold text-white/80 transition hover:border-amber-300/30">{t("notificationsLink")} ↗</Link>
             </div>
