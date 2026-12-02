@@ -184,9 +184,22 @@ export default class SeedService {
   async createUser() {
     this.payload.logger.info("createUser:start");
 
+    const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
+    const password = process.env.SEED_ADMIN_PASSWORD;
+    if (!email || !password || password.length < 16) {
+      throw new Error(
+        "SEED_ADMIN_EMAIL and a SEED_ADMIN_PASSWORD of at least 16 characters are required.",
+      );
+    }
+
     await this.payload.create({
       collection: "users",
-      data: this.mockData.user,
+      data: {
+        ...this.mockData.user,
+        email,
+        password,
+        roles: ["admin"],
+      },
     });
     this.payload.logger.info("createUser:done");
   }

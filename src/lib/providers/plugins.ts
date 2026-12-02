@@ -64,8 +64,14 @@ const storagePrefix = (collection: UploadCollection) =>
   `${appConfig.BUCKET_PREFIX}/${collection}`;
 
 if (appConfig.STORAGE_PROVIDER === "vercel") {
+  if (!appConfig.BLOB_TOKEN) {
+    throw new Error(
+      "STORAGE_PROVIDER=vercel requires BLOB_TOKEN. Configure durable media storage or leave STORAGE_PROVIDER unset.",
+    );
+  }
+
   storagePlugin = vercelBlobStorage({
-    enabled: !!appConfig.BLOB_TOKEN,
+    enabled: true,
     token: appConfig.BLOB_TOKEN,
     addRandomSuffix: false,
     collections: createStorageCollections((collection) => ({
@@ -74,6 +80,23 @@ if (appConfig.STORAGE_PROVIDER === "vercel") {
     })),
   });
 } else if (appConfig.STORAGE_PROVIDER === "s3") {
+  const requiredS3Settings = {
+    S3_BUCKET: appConfig.S3_BUCKET,
+    S3_ENDPOINT: appConfig.S3_ENDPOINT,
+    S3_ACCESS_KEY_ID: appConfig.S3_ACCESS_KEY_ID,
+    S3_SECRET_ACCESS_KEY: appConfig.S3_SECRET_ACCESS_KEY,
+    NEXT_PUBLIC_STORAGE_URL: appConfig.STORAGE_URL,
+  };
+  const missingS3Settings = Object.entries(requiredS3Settings)
+    .filter(([, value]) => !value?.trim())
+    .map(([name]) => name);
+
+  if (missingS3Settings.length > 0) {
+    throw new Error(
+      `STORAGE_PROVIDER=s3 is missing required settings: ${missingS3Settings.join(", ")}.`,
+    );
+  }
+
   storagePlugin = s3Storage({
     collections: createStorageCollections((collection) => ({
       disableLocalStorage: true,
@@ -87,7 +110,7 @@ if (appConfig.STORAGE_PROVIDER === "vercel") {
     bucket: appConfig.S3_BUCKET,
     config: {
       endpoint: appConfig.S3_ENDPOINT,
-      region: "auto",
+      region: process.env.S3_REGION?.trim() || "us-east-1",
       credentials: {
         accessKeyId: appConfig.S3_ACCESS_KEY_ID,
         secretAccessKey: appConfig.S3_SECRET_ACCESS_KEY,

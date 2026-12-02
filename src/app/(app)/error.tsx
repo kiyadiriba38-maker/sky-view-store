@@ -1,31 +1,23 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-
 import { Button } from "@/components/ui";
 
 export default function Error({ reset }: { reset: () => void }) {
   const t = useTranslations("general");
 
   return (
-    <div className="flex min-h-[60vh] items-center justify-center px-4">
-      <div className="w-full max-w-md rounded-xl border border-neutral-200 bg-white p-8 text-center shadow-sm dark:border-neutral-800 dark:bg-black">
-        <h2 className="text-2xl font-semibold">
-          {t("somethingWentWrongTitle")}
-        </h2>
-
-        <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-400">
-          {t("somethingWentWrongDescription")}
-        </p>
-
-        <Button
-          onClick={reset}
-          variant="nav"
-          className="mt-6 w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
-        >
+    <main className="sv-page sv-store flex min-h-[65vh] items-center justify-center px-4 py-16">
+      <section className="w-full max-w-lg rounded-[2rem] border border-amber-200/15 bg-[#171513]/90 p-8 text-center shadow-[0_24px_90px_rgba(0,0,0,.45)] backdrop-blur-xl sm:p-10">
+        <span className="text-[10px] font-black uppercase tracking-[.3em] text-amber-200">Sky View Store · Recovery</span>
+        <div className="mx-auto mt-6 flex size-16 items-center justify-center rounded-2xl border border-amber-200/20 bg-amber-300/10 text-3xl text-amber-200" aria-hidden="true">!</div>
+        <h1 className="mt-6 text-2xl font-bold tracking-tight text-white sm:text-3xl">{t("somethingWentWrongTitle")}</h1>
+        <p className="mt-3 text-sm leading-6 text-white/55">{t("somethingWentWrongDescription")}</p>
+        <Button onClick={reset} variant="nav" className="mt-7 w-full rounded-full border border-amber-200/30 bg-amber-300 px-5 py-3 font-bold text-[#17120b] transition hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200">
           {t("tryAgain")}
         </Button>
-      </div>
-    </div>
+        <p className="mt-5 text-[10px] text-white/30">If the issue continues, return to the homepage and try again.</p>
+      </section>
+    </main>
   );
 }

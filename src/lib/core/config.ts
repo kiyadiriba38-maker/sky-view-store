@@ -1,14 +1,45 @@
-type AppLocale = "en" | "he";
+type AppLocale = "en" | "am" | "om" | "he";
 
 type LocaleConfig = {
   lang: AppLocale;
   dir: "ltr" | "rtl";
-  locale: "en-ET" | "he-IL";
+  locale: "en-ET" | "am-ET" | "om-ET" | "he-IL";
   isRtl: boolean;
   currency: "ETB" | "ILS";
 };
 
 type StorageProvider = "vercel" | "s3";
+
+const notificationsEnabled = process.env.SEND_EMAIL_WHATSAPP === "true";
+const requiredNotificationSettings = {
+  EMAIL_FROM_ADDRESS: process.env.EMAIL_FROM_ADDRESS,
+  EMAIL_SMTP_HOST: process.env.EMAIL_SMTP_HOST,
+  EMAIL_SMTP_USER: process.env.EMAIL_SMTP_USER,
+  EMAIL_SMTP_PASS: process.env.EMAIL_SMTP_PASS,
+  WHATSAPP_NUMBER: process.env.WHATSAPP_NUMBER,
+  CALLMEBOT_API_KEY: process.env.CALLMEBOT_API_KEY,
+};
+const missingNotificationSettings = notificationsEnabled
+  ? Object.entries(requiredNotificationSettings)
+      .filter(([, value]) => !value?.trim())
+      .map(([name]) => name)
+  : [];
+if (missingNotificationSettings.length > 0) {
+  throw new Error(
+    `SEND_EMAIL_WHATSAPP=true requires: ${missingNotificationSettings.join(", ")}.`,
+  );
+}
+
+const configuredStorageProvider = process.env.STORAGE_PROVIDER?.trim();
+if (
+  configuredStorageProvider &&
+  configuredStorageProvider !== "vercel" &&
+  configuredStorageProvider !== "s3"
+) {
+  throw new Error(
+    `Unsupported STORAGE_PROVIDER "${configuredStorageProvider}". Use "vercel", "s3", or leave it unset for local development storage.`,
+  );
+}
 
 const LOCALE_CONFIG: Record<AppLocale, LocaleConfig> = {
   en: {
@@ -18,6 +49,21 @@ const LOCALE_CONFIG: Record<AppLocale, LocaleConfig> = {
     isRtl: false,
     currency: "ETB",
   },
+  am: {
+    lang: "am",
+    dir: "ltr",
+    locale: "am-ET",
+    isRtl: false,
+    currency: "ETB",
+  },
+  om: {
+    lang: "om",
+    dir: "ltr",
+    locale: "om-ET",
+    isRtl: false,
+    currency: "ETB",
+  },
+  // Retained for legacy Payload admin translation compatibility.
   he: {
     lang: "he",
     dir: "rtl",
@@ -74,14 +120,18 @@ export const appConfig: AppConfig = {
   SERVER_URL: (process.env.NEXT_PUBLIC_SERVER_URL ??
     process.env.NEXT_PUBLIC_BASE_URL) as string,
   LOCAL: LOCALE_CONFIG[
-    (process.env.NEXT_PUBLIC_LANG as AppLocale) ?? "en"
-  ] as LocaleConfig,
+    process.env.NEXT_PUBLIC_LANG === "am" ||
+    process.env.NEXT_PUBLIC_LANG === "om" ||
+    process.env.NEXT_PUBLIC_LANG === "he"
+      ? process.env.NEXT_PUBLIC_LANG
+      : "en"
+  ],
   DATABASE_URL: process.env.DATABASE_URL as string,
 
   PREVIEW_SECRET: process.env.PREVIEW_SECRET as string,
   PAYLOAD_SECRET: process.env.PAYLOAD_SECRET as string,
 
-  STORAGE_PROVIDER: process.env.STORAGE_PROVIDER as StorageProvider,
+  STORAGE_PROVIDER: configuredStorageProvider as StorageProvider | undefined,
   STORAGE_URL: process.env.NEXT_PUBLIC_STORAGE_URL,
 
   BLOB_TOKEN: process.env.BLOB_TOKEN as string,
@@ -92,7 +142,7 @@ export const appConfig: AppConfig = {
   S3_ACCESS_KEY_ID: process.env.S3_ACCESS_KEY_ID as string,
   S3_SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY as string,
 
-  SEND_EMAIL_WHATSAPP: process.env.SEND_EMAIL_WHATSAPP === "true",
+  SEND_EMAIL_WHATSAPP: notificationsEnabled,
 
   EMAIL_FROM_ADDRESS: process.env.EMAIL_FROM_ADDRESS as string,
   EMAIL_SMTP_HOST: process.env.EMAIL_SMTP_HOST as string,

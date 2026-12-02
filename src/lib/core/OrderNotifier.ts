@@ -6,6 +6,18 @@ import { type OrderItem, CollectionName } from "@/lib/core/types/types";
 import { formatPrice, resolveMediaUrl } from "@/lib/core/util";
 import { messages } from "@/lib/intl/request";
 
+const escapeHtml = (value: unknown) =>
+  String(value ?? "").replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+    return entities[character] ?? character;
+  });
+
 type EmailItem = {
   title: string;
   quantity: number;
@@ -24,10 +36,9 @@ export class OrderNotifier {
   }
 
   private async sendEmail(order: Order) {
-    const emailItems = await this.buildEmailItems(order);
-    const html = this.generateOrderEmailHtml(order, emailItems);
-
     try {
+      const emailItems = await this.buildEmailItems(order);
+      const html = this.generateOrderEmailHtml(order, emailItems);
       await this.payload.sendEmail({
         to: order.email,
         subject: `${messages.order_notifier.email.subjectPrefix}${order.id}`,
@@ -114,9 +125,9 @@ export class OrderNotifier {
         (item) => `
 <tr style="border-bottom: 1px solid #ddd; text-align: center;">
   <td style="padding: 8px;">
-    <img src="${item.imageUrl}" alt="${item.imageAlt}" width="50" height="50" style="border-radius: 4px; object-fit: cover;" />
+    <img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.imageAlt)}" width="50" height="50" style="border-radius: 4px; object-fit: cover;" />
   </td>
-  <td style="padding: 8px;">${item.title}</td>
+  <td style="padding: 8px;">${escapeHtml(item.title)}</td>
   <td style="padding: 8px;">${item.quantity}</td>
     <td style="padding: 8px;">${formatPrice(item.unitPrice)}</td>
     <td style="padding: 8px;"><strong>${formatPrice(item.lineTotal)}</strong></td>
@@ -128,7 +139,7 @@ export class OrderNotifier {
 <div dir="${appConfig.LOCAL.dir}" style="font-family: sans-serif; padding: 10px; max-width: 600px; margin: auto;">
 
   <h2 style="margin-bottom: 10px;">
-    ${messages.order_notifier.email.greeting} ${order.name},
+    ${messages.order_notifier.email.greeting} ${escapeHtml(order.name)},
   </h2>
 
   <p style="margin: 0 0 20px 0;">
