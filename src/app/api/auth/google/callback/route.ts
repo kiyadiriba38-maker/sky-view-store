@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: "Request origin could not be verified." }, { status: 403 });
   }
 
-  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientId = process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   if (!clientId) {
     return NextResponse.json(
       { message: "Google sign-in has not been configured yet." },
