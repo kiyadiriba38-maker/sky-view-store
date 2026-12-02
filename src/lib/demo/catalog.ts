@@ -70,14 +70,46 @@ const productsByCategory: Record<string, string[]> = {
 };
 
 const adjectives = ["Everyday", "Modern", "Compact", "Premium-style", "Portable", "Minimal", "Smart", "Lightweight", "Essential", "Travel-ready"];
+const editions = ["Studio", "Urban", "Signature", "Performance", "Explorer"];
+const materials = ["brushed aluminium", "recycled fabric", "matte polymer", "stainless steel", "soft-touch finish", "woven textile", "tempered glass", "lightweight alloy", "natural bamboo", "durable composite"];
+const benefits = [
+  "designed for a clean, uncluttered everyday setup",
+  "built around practical details and easy handling",
+  "made to balance a distinctive look with daily usefulness",
+  "created for flexible use at home, at work or while travelling",
+  "featuring a compact profile that is easy to store and carry",
+  "finished with carefully considered details and a modern silhouette",
+  "designed to make routine tasks feel simpler",
+  "combining a durable-feeling finish with a lightweight form",
+  "offering a versatile option for everyday organisation",
+  "styled as a practical addition to a contemporary collection",
+];
+const variantSets = [
+  ["Graphite", "Silver", "Sand"],
+  ["Midnight", "Cloud", "Olive"],
+  ["Small", "Medium", "Large"],
+  ["Classic", "Plus", "Max"],
+  ["Black", "Ivory", "Amber"],
+];
+
+const productImage = (category: DemoCategory, productName: string, sequence: number) => {
+  // A stable, per-product image query and lock prevents every item in a category
+  // from reusing the category hero thumbnail. The category image remains a fallback.
+  const query = encodeURIComponent(`${productName} ${category.name} product`);
+  return `https://loremflickr.com/900/900/${query}?lock=${sequence + 1}`;
+};
 
 export const DEMO_PRODUCTS: DemoProduct[] = DEMO_CATEGORIES.flatMap((category, categoryIndex) => {
   const names = productsByCategory[category.name] ?? [];
   return Array.from({ length: 50 }, (_, index) => {
     const sequence = categoryIndex * 50 + index;
     const base = names[index % names.length] ?? "Everyday accessory";
-    const title = `${adjectives[index % adjectives.length]} ${base}`;
+    const edition = editions[Math.floor(index / adjectives.length) % editions.length];
+    const title = `${adjectives[index % adjectives.length]} ${base} ${edition} ${String(index + 1).padStart(2, "0")}`;
     const price = 180 + ((sequence * 137 + categoryIndex * 83) % 14800);
+    const material = materials[(sequence * 7 + categoryIndex) % materials.length];
+    const benefit = benefits[(sequence * 3 + index) % benefits.length];
+    const variants = variantSets[(sequence + categoryIndex) % variantSets.length];
     return {
       id: `demo-${sequence + 1}`,
       slug: `demo-${category.slug}-${String(index + 1).padStart(2, "0")}`,
@@ -86,15 +118,15 @@ export const DEMO_PRODUCTS: DemoProduct[] = DEMO_CATEGORIES.flatMap((category, c
       categorySlug: category.slug,
       priceETB: price,
       originalPriceETB: Math.round(price * 1.18),
-      image: category.image,
-      description: `${title} is a sample marketplace listing created for the Sky View Store demo catalogue. This listing demonstrates the product detail, shopping, delivery and checkout experience. Product availability, specifications and fulfilment details are illustrative only and are not a real offer for sale.`,
+      image: productImage(category, base, sequence),
+      description: `${title} is a fictional Sky View Store catalogue sample, ${benefit}. Its ${material} presentation and ${edition.toLowerCase()} styling distinguish this sample from the other listings. This is demonstration content only; availability, specifications and fulfilment are illustrative.`,
       specifications: [
-        { label: "Listing type", value: "Demo product" },
+        { label: "Collection", value: edition },
+        { label: "Finish", value: material },
         { label: "Category", value: category.name },
         { label: "Catalogue reference", value: `SV-DEMO-${String(sequence + 1).padStart(4, "0")}` },
-        { label: "Fulfilment", value: "Simulated delivery" },
       ],
-      variants: ["Standard", "Premium"],
+      variants,
       demo: true as const,
     };
   });
