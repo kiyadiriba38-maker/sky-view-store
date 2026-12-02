@@ -18,7 +18,7 @@ export default async function ProductPage({ product }: { product: ProductSingleP
   const category = product.categories?.map((item) => typeof item === "object" && item ? item.title : "").filter(Boolean)[0] || "Selected collection";
   const categorySlug = product.categories?.map((item) => typeof item === "object" && item ? item.slug : "").filter(Boolean)[0] || "";
   const demoCategoryImage = DEMO_CATEGORIES.find((item) => item.slug === categorySlug)?.image ?? DEMO_CATEGORIES[2].image;
-  const heroImage = isDemo ? demoCategoryImage : extended.productImageUrl || extended.demoImageUrl || (galleryImage && typeof galleryImage === "object" ? resolveMediaUrl(galleryImage) : null);
+  const heroImage = isDemo ? extended.demoImageUrl || demoCategoryImage : extended.productImageUrl || extended.demoImageUrl || (galleryImage && typeof galleryImage === "object" ? resolveMediaUrl(galleryImage) : null);
   const accent = /fashion|shoe|cloth|beauty|watch|bag/i.test(category) ? "#ff9b63" : /tech|electronic|computer|phone/i.test(category) ? "#71dff1" : /home|furniture|decor/i.test(category) ? "#d5b6ff" : "#8be3c5";
   const backdropStyle = { "--sv-product-backdrop": heroImage ? `url("${heroImage}")` : "none", "--sv-product-accent": accent } as CSSProperties;
 
