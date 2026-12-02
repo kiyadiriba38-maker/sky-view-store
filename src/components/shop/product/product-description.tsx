@@ -30,7 +30,7 @@ export default function ProductDescription({
           </h1>
 
           <div className="flex lg:justify-end">
-            <div className="rounded-full bg-[#9F1239] px-4 py-1 text-2xl font-bold text-white whitespace-nowrap">
+            <div className="rounded-full border border-amber-300/25 bg-amber-300 px-4 py-1 text-2xl font-bold text-[#17120b] shadow-[0_8px_28px_rgba(217,119,6,.18)] whitespace-nowrap">
               {product.purchase_section.variants.length > 0 ? (
                 <Price
                   highestAmount={product.purchase_section.priceRange.max}
