@@ -12,8 +12,6 @@ import { CollectionName } from "@/lib/core/types/types";
 import { getDecodedSlug, resolveMediaUrl } from "@/lib/core/util";
 import { buildMetadataByModel } from "@/lib/seo/metadata";
 
-export const dynamic = "force-static";
-
 export async function generateMetadata({
   params,
 }: PropsSlug): Promise<Metadata> {
