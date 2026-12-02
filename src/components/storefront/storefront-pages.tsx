@@ -47,7 +47,7 @@ export function StorefrontShell({
             <Link className="transition hover:text-amber-300" href="/about">{t("about")}</Link>
             <Link className="transition hover:text-amber-300" href="/help">{t("help")}</Link>
           </nav>
-          <Link href="/checkout" className="rounded-full bg-amber-300 px-4 py-2.5 text-[9px] font-extrabold uppercase tracking-[.12em] text-[#121212] transition hover:bg-white">{t("checkout")} ↗</Link>
+          <Link href="/cart" className="rounded-full bg-amber-300 px-4 py-2.5 text-[9px] font-extrabold uppercase tracking-[.12em] text-[#121212] transition hover:bg-white">Your cart ↗</Link>
         </div>
       </header>
       <main className="mx-auto min-h-[65vh] max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16">
